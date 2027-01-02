@@ -3,16 +3,25 @@ function checkURL() {
     const url = document.getElementById("url").value.toLowerCase().trim();
     const result = document.getElementById("urlResult");
 
-    if (!url) {
+    if (url === "") {
         result.innerText = "Please enter a website address.";
         result.style.cssText = "";
         return;
     }
 
     const suspicious = [
-        "verify", "login", "claim", "free", "bonus",
-        "otp", "password", "secure", "account",
-        "update", "reward", "bank"
+        "verify",
+        "login",
+        "claim",
+        "free",
+        "bonus",
+        "otp",
+        "password",
+        "secure",
+        "account",
+        "update",
+        "reward",
+        "bank"
     ];
 
     const found = suspicious.filter(word => url.includes(word));
@@ -21,24 +30,26 @@ function checkURL() {
         result.innerText =
             "⚠ WARNING! Suspicious URL signs found: " +
             found.join(", ") +
-            ". Verify this link before opening.";
+            ". Do not trust this link without verification.";
 
-        result.style.cssText =
-            "display:block;color:#b91c1c;background:#fee2e2;" +
-            "border:2px solid #dc2626;padding:15px;" +
-            "border-radius:8px;font-weight:bold;margin-top:15px;";
+        result.style.backgroundColor = "#fee2e2";
+        result.style.color = "#b91c1c";
+        result.style.border = "2px solid #dc2626";
     } else {
         result.innerText =
             "No common warning signs found. This does not prove safety.";
 
-        result.style.cssText =
-            "display:block;color:#166534;background:#dcfce7;" +
-            "border:2px solid #16a34a;padding:15px;" +
-            "border-radius:8px;font-weight:bold;margin-top:15px;";
+        result.style.backgroundColor = "#dcfce7";
+        result.style.color = "#166534";
+        result.style.border = "2px solid #16a34a";
     }
+
+    result.style.display = "block";
+    result.style.padding = "15px";
+    result.style.borderRadius = "8px";
+    result.style.fontWeight = "bold";
+    result.style.marginTop = "15px";
 }
-
-
 function checkSMS() {
     const sms = document.getElementById("sms").value.toLowerCase().trim();
     const result = document.getElementById("smsResult");
