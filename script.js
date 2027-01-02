@@ -19,7 +19,7 @@ function checkURL() {
         url = new URL(formattedURL);
 
         if (!["http:", "https:"].includes(url.protocol)) {
-            throw new Error("Invalid protocol");
+            throw new Error("Invalid URL");
         }
     } catch (error) {
         result.innerText = "Invalid URL. Please enter a valid website address.";
@@ -31,54 +31,57 @@ function checkURL() {
 
     const warnings = [];
 
-    // CHECK 1: HTTPS / HTTP
-    if (url.protocol === "https:") {
-        warnings.push("HTTPS connection detected (encrypted connection).");
+    // 1. HTTPS / HTTP CHECK
+    if (url.protocol === "http:") {
+        warnings.push("HTTP detected: Connection is not encrypted.");
     } else {
-        warnings.push("HTTP detected. Connection is not encrypted.");
+        warnings.push("HTTPS detected: Connection is encrypted.");
     }
 
-    // CHECK 2: SUSPICIOUS KEYWORDS
+    // 2. SUSPICIOUS KEYWORD CHECK
     const suspiciousKeywords = [
         "verify", "login", "claim", "free", "bonus",
         "otp", "password", "secure", "account",
         "update", "reward", "bank"
     ];
 
-    const fullURL = input.toLowerCase();
-
     const found = suspiciousKeywords.filter(word =>
-        fullURL.includes(word)
+        input.toLowerCase().includes(word)
     );
 
     if (found.length > 0) {
-        warnings.push("Suspicious keywords: " + found.join(", "));
+        warnings.push("Suspicious keywords found: " + found.join(", "));
     }
 
-    // CHECK 3: SUSPICIOUS URL FORMAT
-    if (url.username || url.password) {
-        warnings.push("URL contains misleading login information.");
+    // 3. URL FORMAT CHECK
+    const unusualSubdomain = url.hostname.split(".").length > 4;
+    const ipAddress = /^\d{1,3}(\.\d{1,3}){3}$/.test(url.hostname);
+    const hasCredentials = Boolean(url.username || url.password);
+
+    if (unusualSubdomain) {
+        warnings.push("Unusually long subdomain structure detected.");
     }
 
-    if (url.hostname.split(".").length > 4) {
-        warnings.push("Unusually long subdomain structure.");
-    }
-
-    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(url.hostname)) {
+    if (ipAddress) {
         warnings.push("Website uses an IP address instead of a domain name.");
     }
 
+    if (hasCredentials) {
+        warnings.push("URL contains misleading login information.");
+    }
+
+    // FINAL RESULT
     const isSuspicious =
-        found.length > 0 ||
         url.protocol === "http:" ||
-        Boolean(url.username || url.password) ||
-        url.hostname.split(".").length > 4 ||
-        /^\d{1,3}(\.\d{1,3}){3}$/.test(url.hostname);
+        found.length > 0 ||
+        unusualSubdomain ||
+        ipAddress ||
+        hasCredentials;
 
     if (isSuspicious) {
         result.innerText =
             "⚠ URL WARNING\n\n" + warnings.join("\n") +
-            "\n\nPlease verify this website before trusting it.";
+            "\n\nVerify this website before trusting it.";
 
         result.style.cssText =
             "display:block;white-space:pre-line;color:#b91c1c;" +
@@ -95,6 +98,7 @@ function checkURL() {
             "padding:15px;border-radius:8px;font-weight:bold;margin-top:15px;";
     }
 }
+
 
 function checkSMS() {
     const sms = document.getElementById("sms").value.toLowerCase().trim();
