@@ -1,55 +1,101 @@
 
 function checkURL() {
-    const url = document.getElementById("url").value.toLowerCase().trim();
+    const input = document.getElementById("url").value.trim();
     const result = document.getElementById("urlResult");
 
-    if (url === "") {
-        result.innerText = "Please enter a website address.";
+    if (!input) {
+        result.innerText = "Please enter a website URL.";
         result.style.cssText = "";
         return;
     }
 
-    const suspicious = [
-        "verify",
-        "login",
-        "claim",
-        "free",
-        "bonus",
-        "otp",
-        "password",
-        "secure",
-        "account",
-        "update",
-        "reward",
-        "bank"
-    ];
+    let url;
 
-    const found = suspicious.filter(word => url.includes(word));
+    try {
+        const formattedURL = /^https?:\/\//i.test(input)
+            ? input
+            : "https://" + input;
 
-    if (found.length > 0) {
-        result.innerText =
-            "⚠ WARNING! Suspicious URL signs found: " +
-            found.join(", ") +
-            ". Do not trust this link without verification.";
+        url = new URL(formattedURL);
 
-        result.style.backgroundColor = "#fee2e2";
-        result.style.color = "#b91c1c";
-        result.style.border = "2px solid #dc2626";
-    } else {
-        result.innerText =
-            "No common warning signs found. This does not prove safety.";
-
-        result.style.backgroundColor = "#dcfce7";
-        result.style.color = "#166534";
-        result.style.border = "2px solid #16a34a";
+        if (!["http:", "https:"].includes(url.protocol)) {
+            throw new Error("Invalid protocol");
+        }
+    } catch (error) {
+        result.innerText = "Invalid URL. Please enter a valid website address.";
+        result.style.cssText =
+            "display:block;color:#b91c1c;background:#fee2e2;" +
+            "border:2px solid #dc2626;padding:15px;border-radius:8px;";
+        return;
     }
 
-    result.style.display = "block";
-    result.style.padding = "15px";
-    result.style.borderRadius = "8px";
-    result.style.fontWeight = "bold";
-    result.style.marginTop = "15px";
+    const warnings = [];
+
+    // CHECK 1: HTTPS / HTTP
+    if (url.protocol === "https:") {
+        warnings.push("HTTPS connection detected (encrypted connection).");
+    } else {
+        warnings.push("HTTP detected. Connection is not encrypted.");
+    }
+
+    // CHECK 2: SUSPICIOUS KEYWORDS
+    const suspiciousKeywords = [
+        "verify", "login", "claim", "free", "bonus",
+        "otp", "password", "secure", "account",
+        "update", "reward", "bank"
+    ];
+
+    const fullURL = input.toLowerCase();
+
+    const found = suspiciousKeywords.filter(word =>
+        fullURL.includes(word)
+    );
+
+    if (found.length > 0) {
+        warnings.push("Suspicious keywords: " + found.join(", "));
+    }
+
+    // CHECK 3: SUSPICIOUS URL FORMAT
+    if (url.username || url.password) {
+        warnings.push("URL contains misleading login information.");
+    }
+
+    if (url.hostname.split(".").length > 4) {
+        warnings.push("Unusually long subdomain structure.");
+    }
+
+    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(url.hostname)) {
+        warnings.push("Website uses an IP address instead of a domain name.");
+    }
+
+    const isSuspicious =
+        found.length > 0 ||
+        url.protocol === "http:" ||
+        Boolean(url.username || url.password) ||
+        url.hostname.split(".").length > 4 ||
+        /^\d{1,3}(\.\d{1,3}){3}$/.test(url.hostname);
+
+    if (isSuspicious) {
+        result.innerText =
+            "⚠ URL WARNING\n\n" + warnings.join("\n") +
+            "\n\nPlease verify this website before trusting it.";
+
+        result.style.cssText =
+            "display:block;white-space:pre-line;color:#b91c1c;" +
+            "background:#fee2e2;border:2px solid #dc2626;" +
+            "padding:15px;border-radius:8px;font-weight:bold;margin-top:15px;";
+    } else {
+        result.innerText =
+            "URL BASIC CHECK COMPLETED\n\n" + warnings.join("\n") +
+            "\n\nNo listed warning signs found. This does not prove safety.";
+
+        result.style.cssText =
+            "display:block;white-space:pre-line;color:#166534;" +
+            "background:#dcfce7;border:2px solid #16a34a;" +
+            "padding:15px;border-radius:8px;font-weight:bold;margin-top:15px;";
+    }
 }
+
 function checkSMS() {
     const sms = document.getElementById("sms").value.toLowerCase().trim();
     const result = document.getElementById("smsResult");
