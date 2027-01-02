@@ -270,6 +270,29 @@ footer {
         max-width: 100%;
     }
 }
+    
+.warning {
+    color: #b91c1c;
+    background-color: #fee2e2;
+    border: 2px solid #dc2626;
+    padding: 15px;
+    border-radius: 8px;
+    font-weight: bold;
+    margin-top: 15px;
+    white-space: pre-line;
+}
+
+.safe {
+    color: #166534;
+    background-color: #dcfce7;
+    border: 2px solid #16a34a;
+    padding: 15px;
+    border-radius: 8px;
+    font-weight: bold;
+    margin-top: 15px;
+    white-space: pre-line;
+}
+
     .start-btn {
         padding: 13px 25px;
     }
