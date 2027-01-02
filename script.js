@@ -25,7 +25,6 @@ function checkURL() {
 }
 
 // 2. SMS FRAUD CHECKER
-function checkSMS() {
 
 function checkSMS() {
     const sms = document.getElementById("sms").value.toLowerCase();
@@ -60,19 +59,18 @@ function checkSMS() {
 
     if (found.length > 0) {
         result.className = "warning";
-
         result.innerText =
             "⚠️ WARNING! SUSPICIOUS SMS DETECTED!\n\n" +
             "Suspicious phrases: " + found.join(", ") +
-            "\n\nDo not click links, share OTPs or send money. Verify independently.";
+            "\n\nDo not click links, share OTPs or send money.";
     } else {
         result.className = "safe";
-
         result.innerText =
             "✓ No common suspicious phrases found.\n\n" +
             "This does not guarantee that the message is safe.";
     }
 }
+
 // 3. VOICE FILE UPLOAD
 function checkVoice() {
     const file = document.getElementById("voiceFile").files[0];
