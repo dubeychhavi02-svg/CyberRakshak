@@ -1,45 +1,44 @@
 
-// CYBERRAKSHAK - MAIN JAVASCRIPT
-
-// 1. URL FRAUD CHECKER
 function checkURL() {
     const url = document.getElementById("url").value.toLowerCase().trim();
     const result = document.getElementById("urlResult");
 
     if (!url) {
         result.innerText = "Please enter a website address.";
+        result.style.cssText = "";
         return;
     }
 
     const suspicious = [
-        "verify", "login", "claim", "free",
-        "bonus", "otp", "password", "secure"
+        "verify", "login", "claim", "free", "bonus",
+        "otp", "password", "secure", "account",
+        "update", "reward", "bank"
     ];
 
     const found = suspicious.filter(word => url.includes(word));
 
     if (found.length > 0) {
         result.innerText =
-            "WARNING: Warning signs found: " + found.join(", ") +
-            ". Verify this website independently.";
+            "⚠ WARNING! Suspicious URL signs found: " +
+            found.join(", ") +
+            ". Verify this link before opening.";
 
         result.style.cssText =
             "display:block;color:#b91c1c;background:#fee2e2;" +
-            "border:2px solid #dc2626;padding:15px;border-radius:8px;" +
-            "font-weight:bold;margin-top:15px;";
+            "border:2px solid #dc2626;padding:15px;" +
+            "border-radius:8px;font-weight:bold;margin-top:15px;";
     } else {
         result.innerText =
             "No common warning signs found. This does not prove safety.";
 
         result.style.cssText =
             "display:block;color:#166534;background:#dcfce7;" +
-            "border:2px solid #16a34a;padding:15px;border-radius:8px;" +
-            "font-weight:bold;margin-top:15px;";
+            "border:2px solid #16a34a;padding:15px;" +
+            "border-radius:8px;font-weight:bold;margin-top:15px;";
     }
 }
 
 
-// 2. SMS FRAUD CHECKER
 function checkSMS() {
     const sms = document.getElementById("sms").value.toLowerCase().trim();
     const result = document.getElementById("smsResult");
@@ -51,19 +50,11 @@ function checkSMS() {
     }
 
     const suspicious = [
-        "share otp",
-        "send otp",
-        "account blocked",
-        "urgent payment",
-        "upi pin",
-        "click this link",
-        "win prize",
-        "bank account blocked",
-        "kyc update",
-        "verify your account",
-        "send your password",
-        "claim your reward",
-        "limited time offer",
+        "share otp", "send otp", "account blocked",
+        "urgent payment", "upi pin", "click this link",
+        "win prize", "bank account blocked", "kyc update",
+        "verify your account", "send your password",
+        "claim your reward", "limited time offer",
         "transfer money immediately",
         "your account will be suspended"
     ];
@@ -72,27 +63,26 @@ function checkSMS() {
 
     if (found.length > 0) {
         result.innerText =
-            "WARNING! Suspicious phrases found: " +
+            "⚠ WARNING! Suspicious phrases found: " +
             found.join(", ") +
-            ". Do not share your OTP, PIN or personal information.";
+            ". Do not share personal information.";
 
         result.style.cssText =
             "display:block;color:#b91c1c;background:#fee2e2;" +
-            "border:2px solid #dc2626;padding:15px;border-radius:8px;" +
-            "font-weight:bold;margin-top:15px;";
+            "border:2px solid #dc2626;padding:15px;" +
+            "border-radius:8px;font-weight:bold;margin-top:15px;";
     } else {
         result.innerText =
             "No common suspicious phrases found. This does not prove safety.";
 
         result.style.cssText =
             "display:block;color:#166534;background:#dcfce7;" +
-            "border:2px solid #16a34a;padding:15px;border-radius:8px;" +
-            "font-weight:bold;margin-top:15px;";
+            "border:2px solid #16a34a;padding:15px;" +
+            "border-radius:8px;font-weight:bold;margin-top:15px;";
     }
 }
 
 
-// 3. VOICE FILE UPLOAD
 function checkVoice() {
     const file = document.getElementById("voiceFile").files[0];
     const result = document.getElementById("voiceResult");
@@ -108,16 +98,8 @@ function checkVoice() {
 }
 
 
-// 4. FACE DETECTION
-// Face detection is handled separately inside face.html.
-// Do not use this function as a replacement for the face model.
-
-
-// 5. REPORT A SCAM
 function reportScam() {
-    const reportText =
-        document.getElementById("reportText").value.trim();
-
+    const reportText = document.getElementById("reportText").value.trim();
     const result = document.getElementById("reportResult");
 
     if (reportText.length < 10) {
@@ -142,14 +124,11 @@ function reportScam() {
 
     localStorage.setItem("cyberReports", JSON.stringify(reports));
 
-    result.innerText =
-        "Your demo report has been saved successfully.";
-
+    result.innerText = "Your demo report has been saved successfully.";
     document.getElementById("reportText").value = "";
 }
 
 
-// 6. ADMIN DASHBOARD
 function viewReports() {
     const reportList = document.getElementById("reportList");
 
@@ -189,7 +168,6 @@ function viewReports() {
 }
 
 
-// 7. START WEBSITE
 function startWebsite() {
     const cover = document.querySelector(".cover-page");
     const home = document.getElementById("homePage");
