@@ -26,8 +26,12 @@ function checkURL() {
 
 // 2. SMS FRAUD CHECKER
 function checkSMS() {
+
+function checkSMS() {
     const sms = document.getElementById("sms").value.toLowerCase();
     const result = document.getElementById("smsResult");
+
+    result.className = "";
 
     if (!sms.trim()) {
         result.innerText = "Please enter a message.";
@@ -35,19 +39,40 @@ function checkSMS() {
     }
 
     const suspicious = [
-        "share otp", "send otp", "account blocked",
-        "urgent payment", "upi pin", "click this link",
-        "win prize", "bank account blocked"
+        "share otp",
+        "send otp",
+        "account blocked",
+        "urgent payment",
+        "upi pin",
+        "click this link",
+        "win prize",
+        "bank account blocked",
+        "kyc update",
+        "verify your account",
+        "send your password",
+        "claim your reward",
+        "limited time offer",
+        "transfer money immediately",
+        "your account will be suspended"
     ];
 
     const found = suspicious.filter(word => sms.includes(word));
 
-    result.innerText = found.length
-        ? "Suspicious phrases found: " + found.join(", ") +
-          ". Do not share personal information."
-        : "No common suspicious phrases found. This does not prove safety.";
-}
+    if (found.length > 0) {
+        result.className = "warning";
 
+        result.innerText =
+            "⚠️ WARNING! SUSPICIOUS SMS DETECTED!\n\n" +
+            "Suspicious phrases: " + found.join(", ") +
+            "\n\nDo not click links, share OTPs or send money. Verify independently.";
+    } else {
+        result.className = "safe";
+
+        result.innerText =
+            "✓ No common suspicious phrases found.\n\n" +
+            "This does not guarantee that the message is safe.";
+    }
+}
 // 3. VOICE FILE UPLOAD
 function checkVoice() {
     const file = document.getElementById("voiceFile").files[0];
