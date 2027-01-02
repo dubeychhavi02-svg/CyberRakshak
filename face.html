@@ -7,7 +7,6 @@
     <title>Face Protection - CyberRakshak</title>
     <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
 <header>
@@ -27,41 +26,33 @@
     <h2>AI Face Deepfake Detection</h2>
 
     <p>
-        Upload an image to check whether the AI model
-        classifies it as Realism or Deepfake.
+        Upload a clear face image to check the AI model's
+        prediction.
     </p>
 
     <h3>Upload Image</h3>
 
-    <input
-        type="file"
-        id="faceFile"
-        accept="image/*"
-    >
+    <input type="file" id="faceFile" accept="image/*">
 
     <br><br>
 
-    <img
-        id="facePreview"
-        alt="Uploaded image preview"
-        style="display:none; max-width:250px; max-height:250px;"
-    >
+    <img id="facePreview"
+         alt="Uploaded image preview"
+         style="display:none; max-width:250px; max-height:250px;">
 
     <br><br>
 
-    <button id="checkFaceBtn">
-        Check Image
-    </button>
+    <button id="checkFaceBtn">Check Image</button>
 
-    <p id="faceResult">
-        Select an image to begin.
-    </p>
+    <h3 id="faceResult">Select an image to begin.</h3>
 
+    <p id="faceScores"></p>
     <p id="faceStatus"></p>
 
     <p>
-        <b>Important:</b> AI detection is an estimate.
-        It cannot guarantee whether an image is genuine or fake.
+        <b>Important:</b> This AI model can make mistakes.
+        Its result is an estimate, not proof that an image
+        is real or fake.
     </p>
 </section>
 
@@ -78,21 +69,27 @@ const MODEL_ID =
 "onnx-community/Deep-Fake-Detector-v2-Model-ONNX";
 
 let detector = null;
+let selectedImageURL = null;
 
 const fileInput = document.getElementById("faceFile");
 const preview = document.getElementById("facePreview");
 const button = document.getElementById("checkFaceBtn");
 const resultBox = document.getElementById("faceResult");
+const scoresBox = document.getElementById("faceScores");
 const statusBox = document.getElementById("faceStatus");
-
-let selectedImageURL = null;
 
 fileInput.addEventListener("change", function () {
 
     const file = fileInput.files[0];
 
     resultBox.innerText = "";
+    scoresBox.innerText = "";
     statusBox.innerText = "";
+
+    if (selectedImageURL) {
+        URL.revokeObjectURL(selectedImageURL);
+        selectedImageURL = null;
+    }
 
     if (!file) {
         preview.style.display = "none";
@@ -106,10 +103,6 @@ fileInput.addEventListener("change", function () {
         return;
     }
 
-    if (selectedImageURL) {
-        URL.revokeObjectURL(selectedImageURL);
-    }
-
     selectedImageURL = URL.createObjectURL(file);
 
     preview.src = selectedImageURL;
@@ -120,78 +113,93 @@ fileInput.addEventListener("change", function () {
 
 button.addEventListener("click", async function () {
 
-    if (!fileInput.files[0]) {
+    if (!fileInput.files[0] || !selectedImageURL) {
         resultBox.innerText = "Please upload an image first.";
         return;
     }
 
     button.disabled = true;
     resultBox.innerText = "";
+    scoresBox.innerText = "";
     statusBox.innerText = "Loading AI model...";
 
     try {
 
         if (!detector) {
-
             detector = await pipeline(
                 "image-classification",
                 MODEL_ID,
-                {
-                    dtype: "q4f16"
-                }
+                { dtype: "q4f16" }
             );
         }
 
         statusBox.innerText = "Analysing image. Please wait...";
 
-        const predictions = await detector(selectedImageURL);
+        const predictions = await detector(
+            selectedImageURL,
+            { top_k: 2 }
+        );
 
-        if (!predictions || predictions.length === 0) {
-            throw new Error("The model returned no predictions.");
+        if (!predictions || predictions.length < 2) {
+            throw new Error("Could not get both model predictions.");
         }
 
-        const best = predictions[0];
+        const real = predictions.find(
+            item => item.label.toLowerCase() === "realism"
+        );
 
-        const label = best.label;
-        const score = (best.score * 100).toFixed(2);
+        const fake = predictions.find(
+            item => item.label.toLowerCase() === "deepfake"
+        );
 
-        if (label.toLowerCase().includes("deepfake")) {
+        if (!real || !fake) {
+            throw new Error("Unexpected model labels.");
+        }
+
+        const realScore = real.score * 100;
+        const fakeScore = fake.score * 100;
+
+        scoresBox.innerText =
+            "Realism score: " + realScore.toFixed(2) + "%\n" +
+            "Deepfake score: " + fakeScore.toFixed(2) + "%";
+
+        const difference = Math.abs(realScore - fakeScore);
+        const highest = Math.max(realScore, fakeScore);
+
+        if (highest < 65 || difference < 15) {
 
             resultBox.innerText =
-                "AI RESULT: Classified as DEEPFAKE\n" +
-                "Model score: " + score + "%";
+                "RESULT: UNCERTAIN\nThe model cannot make a clear prediction.";
 
-        } else if (
-            label.toLowerCase().includes("realism") ||
-            label.toLowerCase().includes("real")
-        ) {
+        } else if (realScore > fakeScore) {
 
             resultBox.innerText =
-                "AI RESULT: Classified as REALISM\n" +
-                "Model score: " + score + "%";
+                "RESULT: MODEL LEANS TOWARDS REAL IMAGE";
 
         } else {
 
             resultBox.innerText =
-                "AI RESULT: " + label +
-                "\nModel score: " + score + "%";
+                "RESULT: MODEL LEANS TOWARDS DEEPFAKE";
+
         }
 
         statusBox.innerText =
-            "Analysis completed. This is an AI model estimate, not proof.";
+            "Analysis completed. These scores are model estimates, not proof.";
 
     } catch (error) {
 
         console.error(error);
 
         resultBox.innerText =
-            "AI detection failed. Please check your internet connection and try again.";
+            "AI detection failed. Please try again.";
 
-        statusBox.innerText =
-            "Error: " + error.message;
+        statusBox.innerText = error.message;
+
+    } finally {
+
+        button.disabled = false;
+
     }
-
-    button.disabled = false;
 
 });
 
