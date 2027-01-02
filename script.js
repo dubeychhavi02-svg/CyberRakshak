@@ -3,10 +3,10 @@
 
 // 1. URL FRAUD CHECKER
 function checkURL() {
-    const url = document.getElementById("url").value.toLowerCase();
+    const url = document.getElementById("url").value.toLowerCase().trim();
     const result = document.getElementById("urlResult");
 
-    if (!url.trim()) {
+    if (!url) {
         result.innerText = "Please enter a website address.";
         return;
     }
@@ -18,22 +18,35 @@ function checkURL() {
 
     const found = suspicious.filter(word => url.includes(word));
 
-    result.innerText = found.length
-        ? "Warning signs found: " + found.join(", ") +
-          ". Verify this website independently."
-        : "No common warning signs found. This does not prove safety.";
+    if (found.length > 0) {
+        result.innerText =
+            "WARNING: Warning signs found: " + found.join(", ") +
+            ". Verify this website independently.";
+
+        result.style.cssText =
+            "display:block;color:#b91c1c;background:#fee2e2;" +
+            "border:2px solid #dc2626;padding:15px;border-radius:8px;" +
+            "font-weight:bold;margin-top:15px;";
+    } else {
+        result.innerText =
+            "No common warning signs found. This does not prove safety.";
+
+        result.style.cssText =
+            "display:block;color:#166534;background:#dcfce7;" +
+            "border:2px solid #16a34a;padding:15px;border-radius:8px;" +
+            "font-weight:bold;margin-top:15px;";
+    }
 }
 
-// 2. SMS FRAUD CHECKER
 
+// 2. SMS FRAUD CHECKER
 function checkSMS() {
-    const sms = document.getElementById("sms").value.toLowerCase();
+    const sms = document.getElementById("sms").value.toLowerCase().trim();
     const result = document.getElementById("smsResult");
 
-    result.className = "";
-
-    if (!sms.trim()) {
+    if (!sms) {
         result.innerText = "Please enter a message.";
+        result.style.cssText = "";
         return;
     }
 
@@ -58,18 +71,26 @@ function checkSMS() {
     const found = suspicious.filter(word => sms.includes(word));
 
     if (found.length > 0) {
-        result.className = "warning";
         result.innerText =
-            "⚠️ WARNING! SUSPICIOUS SMS DETECTED!\n\n" +
-            "Suspicious phrases: " + found.join(", ") +
-            "\n\nDo not click links, share OTPs or send money.";
+            "WARNING! Suspicious phrases found: " +
+            found.join(", ") +
+            ". Do not share your OTP, PIN or personal information.";
+
+        result.style.cssText =
+            "display:block;color:#b91c1c;background:#fee2e2;" +
+            "border:2px solid #dc2626;padding:15px;border-radius:8px;" +
+            "font-weight:bold;margin-top:15px;";
     } else {
-        result.className = "safe";
         result.innerText =
-            "✓ No common suspicious phrases found.\n\n" +
-            "This does not guarantee that the message is safe.";
+            "No common suspicious phrases found. This does not prove safety.";
+
+        result.style.cssText =
+            "display:block;color:#166534;background:#dcfce7;" +
+            "border:2px solid #16a34a;padding:15px;border-radius:8px;" +
+            "font-weight:bold;margin-top:15px;";
     }
 }
+
 
 // 3. VOICE FILE UPLOAD
 function checkVoice() {
@@ -86,93 +107,17 @@ function checkVoice() {
         ". AI voice-cloning detection is not connected yet.";
 }
 
-// 4. FACE IMAGE UPLOAD
 
-async function checkFace() {
-    const file = document.getElementById("faceFile").files[0];
-    const result = document.getElementById("faceResult");
-
-    if (!file) {
-        result.innerText = "Please upload an image.";
-        return;
-    }
-
-    result.innerText = "Loading AI model... Please wait.";
-
-    try {
-        if (typeof ort === "undefined") {
-            throw new Error("ONNX Runtime is not loaded.");
-        }
-
-        const model = await ort.InferenceSession.create(
-            "models/model_q4f16.onnx"
-        );
-
-        const image = new Image();
-        image.src = URL.createObjectURL(file);
-
-        await new Promise((resolve, reject) => {
-            image.onload = resolve;
-            image.onerror = reject;
-        });
-
-        const canvas = document.createElement("canvas");
-        canvas.width = 224;
-        canvas.height = 224;
-
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(image, 0, 0, 224, 224);
-
-        const pixels = ctx.getImageData(0, 0, 224, 224).data;
-        const input = new Float32Array(1 * 3 * 224 * 224);
-
-        for (let i = 0; i < 224 * 224; i++) {
-            input[i] = (pixels[i * 4] / 255 - 0.5) / 0.5;
-            input[224 * 224 + i] =
-                (pixels[i * 4 + 1] / 255 - 0.5) / 0.5;
-            input[2 * 224 * 224 + i] =
-                (pixels[i * 4 + 2] / 255 - 0.5) / 0.5;
-        }
-
-        const tensor = new ort.Tensor("float32", input, [1, 3, 224, 224]);
-
-        const inputName = model.inputNames[0];
-        const outputName = model.outputNames[0];
-
-        const output = await model.run({
-            [inputName]: tensor
-        });
-
-        const scores = output[outputName].data;
-        const maxScore = Math.max(...scores);
-        const probabilities = Array.from(scores, x =>
-            Math.exp(x - maxScore)
-        );
-        const total = probabilities.reduce((a, b) => a + b, 0);
-
-        const real = probabilities[0] / total * 100;
-        const fake = probabilities[1] / total * 100;
-
-        result.innerText =
-            "AI Analysis Complete\n" +
-            "Realism: " + real.toFixed(2) + "%\n" +
-            "Deepfake: " + fake.toFixed(2) + "%\n" +
-            "Prediction: " +
-            (fake > real ? "Possible Deepfake" : "Possible Real Image") +
-            "\nThis is an AI estimate, not proof of authenticity.";
-
-        URL.revokeObjectURL(image.src);
-
-    } catch (error) {
-        result.innerText = "AI Detection Error: " + error.message;
-        console.error(error);
-    }
-}
+// 4. FACE DETECTION
+// Face detection is handled separately inside face.html.
+// Do not use this function as a replacement for the face model.
 
 
 // 5. REPORT A SCAM
 function reportScam() {
-    const reportText = document.getElementById("reportText").value.trim();
+    const reportText =
+        document.getElementById("reportText").value.trim();
+
     const result = document.getElementById("reportResult");
 
     if (reportText.length < 10) {
@@ -197,13 +142,18 @@ function reportScam() {
 
     localStorage.setItem("cyberReports", JSON.stringify(reports));
 
-    result.innerText = "Your demo report has been saved successfully.";
+    result.innerText =
+        "Your demo report has been saved successfully.";
+
     document.getElementById("reportText").value = "";
 }
+
 
 // 6. ADMIN DASHBOARD
 function viewReports() {
     const reportList = document.getElementById("reportList");
+
+    if (!reportList) return;
 
     let reports = [];
 
@@ -237,7 +187,13 @@ function viewReports() {
         reportList.appendChild(item);
     });
 }
+
+
+// 7. START WEBSITE
 function startWebsite() {
-    document.querySelector(".cover-page").style.display = "none";
-    document.getElementById("homePage").style.display = "block";
+    const cover = document.querySelector(".cover-page");
+    const home = document.getElementById("homePage");
+
+    if (cover) cover.style.display = "none";
+    if (home) home.style.display = "block";
 }
